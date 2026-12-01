@@ -1,11 +1,10 @@
 
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MediaPipe 손 인식 카메라</title>
+<title>Infinity Stone Hand Tracker</title>
 
 <style>
 * {
@@ -26,7 +25,7 @@ body {
 
 .container {
     width: 100%;
-    max-width: 750px;
+    max-width: 780px;
     padding: 25px;
     background: #1f2937;
     border-radius: 18px;
@@ -75,7 +74,6 @@ canvas {
     align-items: center;
     justify-content: center;
     color: #9ca3af;
-    font-size: 15px;
     padding: 15px;
 }
 
@@ -125,7 +123,6 @@ button:disabled {
 
 .info-panel h3 {
     margin-top: 0;
-    font-size: 17px;
 }
 
 .coordinate {
@@ -150,14 +147,44 @@ button:disabled {
 .coordinate-item strong {
     font-size: 21px;
     color: #22c55e;
-    overflow-wrap: anywhere;
 }
 
 .landmark-info {
     margin-top: 15px;
     color: #d1d5db;
     font-size: 14px;
-    line-height: 1.8;
+    line-height: 1.9;
+}
+
+.stone-panel {
+    margin-top: 20px;
+    padding: 18px;
+    background: #111827;
+    border-radius: 12px;
+    text-align: left;
+}
+
+.stone-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.stone {
+    padding: 12px 5px;
+    background: #374151;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 12px;
+}
+
+.stone-dot {
+    display: block;
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    margin: 0 auto 8px;
+    box-shadow: 0 0 14px currentColor;
 }
 
 .error {
@@ -198,82 +225,122 @@ button:disabled {
 
 <div class="container">
 
-    <h1>📷 AI 손 인식 카메라</h1>
+<h1>💎 Infinity Stone Hand Tracker</h1>
 
-    <p class="description">
-        MediaPipe GestureRecognizer 실시간 손 랜드마크 인식
-    </p>
+<p class="description">
+MediaPipe AI 손 인식 및 인피니티 스톤 추적
+</p>
 
-    <div class="camera-box" id="cameraBox">
+<div class="camera-box" id="cameraBox">
 
-        <video id="video" autoplay playsinline muted></video>
+    <video id="video" autoplay playsinline muted></video>
 
-        <canvas id="canvas"></canvas>
+    <canvas id="canvas"></canvas>
 
-        <div class="placeholder" id="placeholder">
-            카메라를 켜면 손 인식이 시작됩니다.
-        </div>
-
+    <div class="placeholder" id="placeholder">
+        카메라를 켜면 인피니티 스톤이 나타납니다.
     </div>
 
-    <div class="status" id="status">
-        ● 카메라 꺼짐
+</div>
+
+<div class="status" id="status">
+● 카메라 꺼짐
+</div>
+
+<div class="buttons">
+
+    <button class="start" id="startBtn">
+        카메라 켜기
+    </button>
+
+    <button class="stop" id="stopBtn" disabled>
+        카메라 끄기
+    </button>
+
+</div>
+
+<div class="info-panel">
+
+<h3>👆 검지 끝 좌표 (8번)</h3>
+
+<div class="coordinate">
+
+    <div class="coordinate-item">
+        <span>X 좌표</span>
+        <strong id="coordX">-</strong>
     </div>
 
-    <div class="buttons">
-
-        <button class="start" id="startBtn">
-            카메라 켜기
-        </button>
-
-        <button class="stop" id="stopBtn" disabled>
-            카메라 끄기
-        </button>
-
+    <div class="coordinate-item">
+        <span>Y 좌표</span>
+        <strong id="coordY">-</strong>
     </div>
 
-    <div class="info-panel">
+</div>
 
-        <h3>👆 검지 끝 좌표 (Landmark 8)</h3>
+<div class="landmark-info">
 
-        <div class="coordinate">
+    <div>인식된 손: <strong id="handCount">0</strong></div>
 
-            <div class="coordinate-item">
-                <span>X 좌표 (0~1)</span>
-                <strong id="coordX">-</strong>
-            </div>
+    <div>특징점: <strong id="pointCount">0 / 21</strong></div>
 
-            <div class="coordinate-item">
-                <span>Y 좌표 (0~1)</span>
-                <strong id="coordY">-</strong>
-            </div>
+    <div>픽셀 X: <strong id="pixelX">-</strong></div>
 
-        </div>
+    <div>픽셀 Y: <strong id="pixelY">-</strong></div>
 
-        <div class="landmark-info">
+    <div>상태: <strong id="recognitionStatus">대기 중</strong></div>
 
-            <div>인식된 손: <strong id="handCount">0</strong></div>
+</div>
 
-            <div>특징점 개수: <strong id="pointCount">0 / 21</strong></div>
+</div>
 
-            <div>검지 끝 픽셀 X: <strong id="pixelX">-</strong></div>
+<div class="stone-panel">
 
-            <div>검지 끝 픽셀 Y: <strong id="pixelY">-</strong></div>
+<h3>💎 인피니티 스톤 위치</h3>
 
-            <div>인식 상태: <strong id="recognitionStatus">대기 중</strong></div>
+<div class="stone-grid">
 
-        </div>
-
+    <div class="stone">
+        <span class="stone-dot" style="background:#168BFF;color:#168BFF"></span>
+        SPACE<br>랜드마크 0
     </div>
 
-    <div class="error" id="error"></div>
-
-    <div class="privacy">
-        🔒 개인정보 보호<br>
-        카메라 영상은 브라우저 내부에서 MediaPipe로 처리합니다.<br>
-        영상 및 오디오는 녹화하거나 저장하지 않으며 외부 서버로 전송하지 않습니다.<br>
-        단, MediaPipe 라이브러리와 AI 모델 파일은 외부 CDN에서 다운로드합니다.
+    <div class="stone">
+        <span class="stone-dot" style="background:#FFE500;color:#FFE500"></span>
+        MIND<br>랜드마크 2
     </div>
+
+    <div class="stone">
+        <span class="stone-dot" style="background:#FF3030;color:#FF3030"></span>
+        REALITY<br>랜드마크 5
+    </div>
+
+    <div class="stone">
+        <span class="stone-dot" style="background:#A020F0;color:#A020F0"></span>
+        POWER<br>랜드마크 9
+    </div>
+
+    <div class="stone">
+        <span class="stone-dot" style="background:#20E060;color:#20E060"></span>
+        TIME<br>랜드마크 13
+    </div>
+
+    <div class="stone">
+        <span class="stone-dot" style="background:#FF8C20;color:#FF8C20"></span>
+        SOUL<br>랜드마크 17
+    </div>
+
+</div>
+
+</div>
+
+<div class="error" id="error"></div>
+
+<div class="privacy">
+🔒 개인정보 보호<br>
+카메라 영상은 브라우저 내부에서 처리합니다.<br>
+영상 및 오디오 녹화, 저장, 외부 전송 기능은 없습니다.<br>
+MediaPipe 라이브러리와 모델은 CDN에서 다운로드합니다.
+</div>
 
 </div>
 
@@ -311,7 +378,7 @@ const handCount = document.getElementById("handCount");
 const pointCount = document.getElementById("pointCount");
 
 const recognitionStatus =
-    document.getElementById("recognitionStatus");
+document.getElementById("recognitionStatus");
 
 const cameraBox = document.getElementById("cameraBox");
 
@@ -326,38 +393,77 @@ let gestureRecognizer = null;
 let animationFrame = null;
 let isRunning = false;
 let lastVideoTime = -1;
-
 let startupToken = 0;
 
 
 // =====================================
-// 3. MediaPipe 손 연결 구조
+// 3. 손 연결 구조
 // =====================================
 
 const HAND_CONNECTIONS = [
 
-    // 엄지
     [0,1], [1,2], [2,3], [3,4],
 
-    // 검지
     [0,5], [5,6], [6,7], [7,8],
 
-    // 중지
     [5,9], [9,10], [10,11], [11,12],
 
-    // 약지
     [9,13], [13,14], [14,15], [15,16],
 
-    // 새끼손가락
     [13,17], [17,18], [18,19], [19,20],
 
-    // 손바닥
     [0,17]
+
 ];
 
 
 // =====================================
-// 4. 오류 안내
+// 4. 인피니티 스톤 설정
+// =====================================
+
+const infinityStones = {
+
+    0: {
+        name: "SPACE",
+        korean: "스페이스",
+        color: "#168BFF"
+    },
+
+    2: {
+        name: "MIND",
+        korean: "마인드",
+        color: "#FFE500"
+    },
+
+    5: {
+        name: "REALITY",
+        korean: "리얼리티",
+        color: "#FF3030"
+    },
+
+    9: {
+        name: "POWER",
+        korean: "파워",
+        color: "#A020F0"
+    },
+
+    13: {
+        name: "TIME",
+        korean: "타임",
+        color: "#20E060"
+    },
+
+    17: {
+        name: "SOUL",
+        korean: "소울",
+        color: "#FF8C20"
+    }
+
+};
+
+
+// =====================================
+// 5. 오류 표시
 // =====================================
 
 function showError(message) {
@@ -372,14 +478,12 @@ function hideError() {
 
 
 // =====================================
-// 5. MediaPipe 모델 초기화
+// 6. MediaPipe 초기화
 // =====================================
 
 async function initializeMediaPipe() {
 
-    if (gestureRecognizer) {
-        return;
-    }
+    if (gestureRecognizer) return;
 
     statusText.textContent = "● AI 모델 불러오는 중...";
 
@@ -388,32 +492,35 @@ async function initializeMediaPipe() {
     );
 
     gestureRecognizer =
-        await GestureRecognizer.createFromOptions(
-            vision,
-            {
-                baseOptions: {
-                    modelAssetPath:
-                    "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task",
+    await GestureRecognizer.createFromOptions(
+        vision,
+        {
+            baseOptions: {
 
-                    delegate: "GPU"
-                },
+                modelAssetPath:
+                "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task",
 
-                runningMode: "VIDEO",
+                delegate: "GPU"
 
-                numHands: 1,
+            },
 
-                minHandDetectionConfidence: 0.5,
+            runningMode: "VIDEO",
 
-                minHandPresenceConfidence: 0.5,
+            numHands: 1,
 
-                minTrackingConfidence: 0.5
-            }
-        );
+            minHandDetectionConfidence: 0.5,
+
+            minHandPresenceConfidence: 0.5,
+
+            minTrackingConfidence: 0.5
+        }
+    );
+
 }
 
 
 // =====================================
-// 6. 카메라 시작
+// 7. 카메라 시작
 // =====================================
 
 async function startCamera() {
@@ -425,7 +532,7 @@ async function startCamera() {
     if (!navigator.mediaDevices?.getUserMedia) {
 
         showError(
-            "카메라 기능을 사용할 수 없습니다. HTTPS 환경에서 접속해 주세요."
+            "카메라 기능을 사용할 수 없습니다. HTTPS 환경인지 확인해 주세요."
         );
 
         return;
@@ -442,19 +549,21 @@ async function startCamera() {
         if (currentToken !== startupToken) return;
 
         cameraStream =
-            await navigator.mediaDevices.getUserMedia({
+        await navigator.mediaDevices.getUserMedia({
 
-                video: {
-                    facingMode: "user"
-                },
+            video: {
+                facingMode: "user"
+            },
 
-                audio: false
+            audio: false
 
-            });
+        });
 
         if (currentToken !== startupToken) {
+
             cameraStream.getTracks().forEach(t => t.stop());
             cameraStream = null;
+
             return;
         }
 
@@ -471,20 +580,22 @@ async function startCamera() {
         canvas.height = video.videoHeight;
 
         cameraBox.style.aspectRatio =
-            video.videoWidth + "/" + video.videoHeight;
+        video.videoWidth + "/" + video.videoHeight;
 
         video.style.display = "block";
         placeholder.style.display = "none";
 
         isRunning = true;
+
         lastVideoTime = -1;
 
-        statusText.textContent = "● 카메라 및 AI 손 인식 작동 중";
+        statusText.textContent =
+        "● 카메라 및 스톤 인식 작동 중";
+
         statusText.style.color = "#22c55e";
 
         stopBtn.disabled = false;
 
-        // 실시간 손 인식 시작
         detectHands();
 
     } catch (error) {
@@ -495,30 +606,20 @@ async function startCamera() {
 
         if (error.name === "NotAllowedError") {
 
-            message = "카메라 권한이 거부되었습니다. 브라우저 설정에서 허용해 주세요.";
+            message = "카메라 권한을 허용해 주세요.";
 
         } else if (error.name === "NotFoundError") {
 
-            message = "사용 가능한 카메라를 찾을 수 없습니다.";
+            message = "사용 가능한 카메라가 없습니다.";
 
         } else if (error.name === "NotReadableError") {
 
             message = "카메라가 다른 프로그램에서 사용 중일 수 있습니다.";
 
-        } else if (error.name === "SecurityError") {
-
-            message = "보안 문제입니다. HTTPS 환경인지 확인해 주세요.";
-
-        } else if (
-            error.message &&
-            error.message.includes("fetch")
-        ) {
-
-            message = "AI 모델을 다운로드하지 못했습니다. 인터넷 연결을 확인해 주세요.";
-
         } else {
 
             message = "오류: " + error.message;
+
         }
 
         stopCamera();
@@ -531,16 +632,85 @@ async function startCamera() {
         }
 
     }
+
 }
 
 
 // =====================================
-// 7. 손 특징점 그리기
+// 8. 인피니티 스톤 그리기
+// =====================================
+
+function drawInfinityStone(x, y, stone) {
+
+    ctx.save();
+
+    // 빛나는 효과
+    ctx.shadowColor = stone.color;
+    ctx.shadowBlur = 25;
+
+    // 스톤 외곽
+    ctx.beginPath();
+
+    ctx.arc(
+        x,
+        y,
+        13,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fillStyle = stone.color;
+    ctx.fill();
+
+    // 흰색 외곽선
+    ctx.shadowBlur = 8;
+
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+
+    // 내부 광택
+    ctx.beginPath();
+
+    ctx.arc(
+        x - 4,
+        y - 5,
+        4,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fill();
+
+    ctx.restore();
+
+    // 스톤 이름
+    ctx.font = "bold 10px Arial";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+
+    ctx.shadowColor = "#000000";
+    ctx.shadowBlur = 5;
+
+    ctx.fillText(
+        stone.name,
+        x,
+        y - 20
+    );
+
+    ctx.shadowBlur = 0;
+
+}
+
+
+// =====================================
+// 9. 손 특징점 그리기
 // =====================================
 
 function drawHand(landmarks) {
 
-    // 연결선 그리기
+    // 손 연결선
     ctx.lineWidth = 4;
     ctx.strokeStyle = "#00ff88";
 
@@ -566,44 +736,49 @@ function drawHand(landmarks) {
     });
 
 
-    // 21개 특징점 그리기
+    // 21개 랜드마크
     landmarks.forEach((point, index) => {
 
         const x = point.x * canvas.width;
         const y = point.y * canvas.height;
 
-        ctx.beginPath();
+        // 스톤 위치인지 확인
+        const stone = infinityStones[index];
 
-        ctx.arc(
-            x,
-            y,
-            index === 8 ? 11 : 6,
-            0,
-            Math.PI * 2
-        );
+        if (stone) {
 
-        if (index === 8) {
-
-            // 검지 끝은 빨간색
-            ctx.fillStyle = "#ff3030";
+            // 인피니티 스톤 표시
+            drawInfinityStone(x, y, stone);
 
         } else {
 
+            // 일반 랜드마크
+            ctx.beginPath();
+
+            ctx.arc(
+                x,
+                y,
+                index === 8 ? 10 : 5,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fillStyle =
+            index === 8 ? "#ff3030" : "#ffffff";
+
+            ctx.fill();
+
+            // 일반 점 번호
             ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 11px Arial";
+
+            ctx.fillText(
+                index,
+                x + 8,
+                y - 8
+            );
 
         }
-
-        ctx.fill();
-
-        // 특징점 번호
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 12px Arial";
-
-        ctx.fillText(
-            index,
-            x + 8,
-            y - 8
-        );
 
     });
 
@@ -611,27 +786,24 @@ function drawHand(landmarks) {
 
 
 // =====================================
-// 8. 검지 끝 좌표 표시
+// 10. 검지 끝 좌표
 // =====================================
 
 function updateCoordinates(landmarks) {
 
-    // 검지 끝은 8번
     const indexFinger = landmarks[8];
 
     const x = indexFinger.x;
     const y = indexFinger.y;
 
-    // 정규화 좌표
     coordX.textContent = x.toFixed(4);
     coordY.textContent = y.toFixed(4);
 
-    // 실제 영상 픽셀 좌표
     pixelX.textContent =
-        Math.round(x * canvas.width) + " px";
+    Math.round(x * canvas.width) + " px";
 
     pixelY.textContent =
-        Math.round(y * canvas.height) + " px";
+    Math.round(y * canvas.height) + " px";
 
     handCount.textContent = "1";
     pointCount.textContent = "21 / 21";
@@ -643,7 +815,7 @@ function updateCoordinates(landmarks) {
 
 
 // =====================================
-// 9. 좌표 초기화
+// 11. 좌표 초기화
 // =====================================
 
 function resetCoordinates() {
@@ -664,25 +836,27 @@ function resetCoordinates() {
 
 
 // =====================================
-// 10. 실시간 손 인식
+// 12. 실시간 손 인식
 // =====================================
 
 function detectHands() {
 
     if (!isRunning) return;
 
-    if (video.readyState >= 2 &&
-        video.currentTime !== lastVideoTime) {
+    if (
+        video.readyState >= 2 &&
+        video.currentTime !== lastVideoTime
+    ) {
 
         lastVideoTime = video.currentTime;
 
         try {
 
             const results =
-                gestureRecognizer.recognizeForVideo(
-                    video,
-                    performance.now()
-                );
+            gestureRecognizer.recognizeForVideo(
+                video,
+                performance.now()
+            );
 
             ctx.clearRect(
                 0,
@@ -695,7 +869,6 @@ function detectHands() {
 
             if (hands.length > 0) {
 
-                // 한 손만 사용
                 const landmarks = hands[0];
 
                 drawHand(landmarks);
@@ -710,24 +883,26 @@ function detectHands() {
 
         } catch (error) {
 
-            console.error("손 인식 오류:", error);
+            console.error(error);
 
             showError("손 인식 중 오류가 발생했습니다.");
 
             stopCamera();
 
             return;
+
         }
+
     }
 
     animationFrame =
-        requestAnimationFrame(detectHands);
+    requestAnimationFrame(detectHands);
 
 }
 
 
 // =====================================
-// 11. 카메라 종료
+// 13. 카메라 종료
 // =====================================
 
 function stopCamera() {
@@ -781,22 +956,16 @@ function stopCamera() {
 
 
 // =====================================
-// 12. 버튼 이벤트
+// 14. 버튼 연결
 // =====================================
 
-startBtn.addEventListener(
-    "click",
-    startCamera
-);
+startBtn.addEventListener("click", startCamera);
 
-stopBtn.addEventListener(
-    "click",
-    stopCamera
-);
+stopBtn.addEventListener("click", stopCamera);
 
 
 // =====================================
-// 13. 페이지 종료 시 자원 해제
+// 15. 페이지 종료
 // =====================================
 
 window.addEventListener("pagehide", () => {
@@ -804,8 +973,10 @@ window.addEventListener("pagehide", () => {
     stopCamera();
 
     if (gestureRecognizer) {
+
         gestureRecognizer.close();
         gestureRecognizer = null;
+
     }
 
 });
